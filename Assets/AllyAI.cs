@@ -6,7 +6,7 @@ public class AllyAI : MonoBehaviour
 {
     public static readonly List<AllyAI> All = new List<AllyAI>();
 
-    public float detectRadius = 8f;
+    public float detectRadius = 1000f;
     public float attackRange = 2.5f;
     public float damage = 5f;
     public float attackCooldown = 1f;

@@ -6,6 +6,7 @@ public class EnemySpawner : MonoBehaviour
     public GameObject peasantPrefab;
     public float spawnInterval = 6f;
     public int maxEnemies = 4;
+    [Range(0f, 1f)] public float peasantChance = 0.25f;
 
     [Header("Spawn Points")]
     public Transform[] spawnPoints;
@@ -23,8 +24,7 @@ public class EnemySpawner : MonoBehaviour
             int randomIndex = Random.Range(0, spawnPoints.Length);
             Transform chosenPoint = spawnPoints[randomIndex];
 
-            // 50 на 50: либо враг, либо крестьянин
-            if (Random.value > 0.5f && peasantPrefab != null)
+            if (Random.value < peasantChance && peasantPrefab != null)
             {
                 Instantiate(peasantPrefab, chosenPoint.position, chosenPoint.rotation);
             }

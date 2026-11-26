@@ -2228,7 +2228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyPrefab: {fileID: 1731257083058775158, guid: dd76123c7806cb44f9a9035251b01168, type: 3}
   peasantPrefab: {fileID: 5248282671396679349, guid: 5344513e5cffc73479f476b5d49b78d8, type: 3}
-  spawnInterval: 2.5
+  spawnInterval: 2
   maxEnemies: 10
   spawnPoints:
   - {fileID: 1776074228}

@@ -9,14 +9,17 @@ public class EnemyAI : MonoBehaviour
     [Header("Detection")]
     public float detectRadius = 6f; // Радиус, в котором враг замечает игрока
     public float loseRadius = 8f;   // Радиус, при котором враг теряет игрока
+    public float defendRadius = 15f;
 
     private NavMeshAgent agent;
     private bool isChasingPlayer = false;
+    private Transform ownBase;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         playerBase = BaseHealth.FindPlayerBase();
+        ownBase = BaseHealth.FindEnemyBase();
         MinionTint.Apply(gameObject, Color.red);
     }
 
@@ -49,8 +52,13 @@ public class EnemyAI : MonoBehaviour
 
         // Двигаемся к цели
         AllyAI ally = AllyAI.Nearest(transform.position, detectRadius);
+        AllyAI attacker = ownBase != null ? AllyAI.Nearest(ownBase.position, defendRadius) : null;
 
-        if (isChasingPlayer && playerTarget != null)
+        if (attacker != null)
+        {
+            agent.SetDestination(attacker.transform.position);
+        }
+        else if (isChasingPlayer && playerTarget != null)
         {
             agent.SetDestination(playerTarget.position);
         }
