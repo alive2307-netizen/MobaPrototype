@@ -12,6 +12,7 @@ public class BaseHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
+        gameObject.AddComponent<BaseHpLabel>();
     }
 
     public void TakeDamage(float amount)

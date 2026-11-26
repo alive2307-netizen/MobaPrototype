@@ -14,6 +14,7 @@ public class PlayerMovement : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         mainCamera = Camera.main;
+        MinionTint.Apply(gameObject, new Color(0.5f, 0f, 0.5f));
     }
 
     void Update()

@@ -10,7 +10,7 @@ public class PeasantAI : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         playerBase = BaseHealth.FindPlayerBase();
-        MinionTint.Apply(gameObject, Color.yellow);
+        MinionTint.Apply(gameObject, Color.gray);
     }
 
     void Update()
