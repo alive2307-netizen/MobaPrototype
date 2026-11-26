@@ -17,6 +17,7 @@ public class EnemyAI : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         playerBase = BaseHealth.FindPlayerBase();
+        MinionTint.Apply(gameObject, Color.red);
     }
 
     void Update()
@@ -47,9 +48,15 @@ public class EnemyAI : MonoBehaviour
         }
 
         // Двигаемся к цели
+        AllyAI ally = AllyAI.Nearest(transform.position, detectRadius);
+
         if (isChasingPlayer && playerTarget != null)
         {
             agent.SetDestination(playerTarget.position);
+        }
+        else if (ally != null)
+        {
+            agent.SetDestination(ally.transform.position);
         }
         else if (playerBase != null)
         {

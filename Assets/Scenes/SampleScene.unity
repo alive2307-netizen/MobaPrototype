@@ -1529,6 +1529,7 @@ GameObject:
   - component: {fileID: 1123388782}
   - component: {fileID: 1123388781}
   - component: {fileID: 1123388785}
+  - component: {fileID: 1123388790}
   m_Layer: 0
   m_Name: PlayerBase
   m_TagString: Untagged
@@ -1633,6 +1634,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   isEnemyBase: 0
+--- !u!114 &1123388790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1123388780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdabc07d01882b2326107be317af2450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  minionPrefab: {fileID: 1731257083058775158, guid: dd76123c7806cb44f9a9035251b01168, type: 3}
+  spawnInterval: 4
+  maxAllies: 6
+  spawnDistance: 3
 --- !u!1 &1206577246
 GameObject:
   m_ObjectHideFlags: 0
@@ -2211,8 +2228,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyPrefab: {fileID: 1731257083058775158, guid: dd76123c7806cb44f9a9035251b01168, type: 3}
   peasantPrefab: {fileID: 5248282671396679349, guid: 5344513e5cffc73479f476b5d49b78d8, type: 3}
-  spawnInterval: 6
-  maxEnemies: 4
+  spawnInterval: 3
+  maxEnemies: 8
   spawnPoints:
   - {fileID: 1776074228}
   - {fileID: 1699253237}

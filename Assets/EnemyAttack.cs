@@ -42,7 +42,23 @@ public class EnemyAttack : MonoBehaviour
             }
         }
 
-        // 2. Если игрока нет рядом, бьем базу
+        // 2. Синие мобы рядом — бьем их
+        foreach (AllyAI ally in AllyAI.All)
+        {
+            if (ally == null) continue;
+            if (Vector3.Distance(transform.position, ally.transform.position) <= attackRange)
+            {
+                EnemyHealth allyHealth = ally.GetComponent<EnemyHealth>();
+                if (allyHealth != null)
+                {
+                    allyHealth.TakeDamage(damage);
+                    nextAttackTime = Time.time + attackCooldown;
+                    return;
+                }
+            }
+        }
+
+        // 3. Если игрока и синих рядом нет, бьем базу
         if (playerBase != null)
         {
             float distToBase = Vector3.Distance(transform.position, playerBase.position);

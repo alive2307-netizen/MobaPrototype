@@ -34,6 +34,15 @@ public class BaseHealth : MonoBehaviour
         return null;
     }
 
+    public static Transform FindEnemyBase()
+    {
+        foreach (BaseHealth b in FindObjectsByType<BaseHealth>(FindObjectsSortMode.None))
+        {
+            if (b.isEnemyBase) return b.transform;
+        }
+        return null;
+    }
+
     void Die()
     {
         // Если это база врага — мы победили
