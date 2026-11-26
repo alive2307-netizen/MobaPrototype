@@ -5,29 +5,29 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
-    public GameObject winPanel;   
-    public GameObject losePanel;  
+    public GameObject winPanel;
+    public GameObject losePanel;
+
+    public bool IsFinished { get; private set; }
 
     void Awake()
     {
         Instance = this;
     }
 
-    public void WinGame()
+    public void FinishMatch(bool playerWon)
     {
-        if (winPanel != null) winPanel.SetActive(true);
-        Time.timeScale = 0f; 
-    }
+        if (IsFinished) return;
+        IsFinished = true;
 
-    public void LoseGame()
-    {
-        if (losePanel != null) losePanel.SetActive(true);
+        GameObject panel = playerWon ? winPanel : losePanel;
+        if (panel != null) panel.SetActive(true);
         Time.timeScale = 0f;
     }
 
     public void RestartGame()
     {
-        Time.timeScale = 1f; 
+        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

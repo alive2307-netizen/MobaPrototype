@@ -20,6 +20,7 @@ public class PlayerShoot : MonoBehaviour
     void Update()
     {
         if (Mouse.current == null) return;
+        if (GameManager.Instance != null && GameManager.Instance.IsFinished) return;
 
         // Проверяем, не закончился ли штраф
         if (isPenalized && Time.time >= penaltyEndTime)

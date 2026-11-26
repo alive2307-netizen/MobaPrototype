@@ -12,8 +12,7 @@ public class EnemyAttack : MonoBehaviour
 
     void Start()
     {
-        GameObject baseObj = GameObject.Find("PlayerBase");
-        if (baseObj != null) playerBase = baseObj.transform;
+        playerBase = BaseHealth.FindPlayerBase();
     }
 
     void Update()
@@ -24,6 +23,7 @@ public class EnemyAttack : MonoBehaviour
             if (p != null) playerTarget = p.transform;
         }
 
+        if (GameManager.Instance != null && GameManager.Instance.IsFinished) return;
         if (Time.time < nextAttackTime) return;
 
         // 1. Приоритет — атака игрока, если он близко

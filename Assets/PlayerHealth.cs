@@ -5,6 +5,9 @@ public class PlayerHealth : MonoBehaviour
     public float maxHealth = 100f;
     private float currentHealth;
 
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => maxHealth;
+
     void Start()
     {
         currentHealth = maxHealth;
@@ -33,7 +36,7 @@ public class PlayerHealth : MonoBehaviour
         // Вызываем поражение через GameManager
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.LoseGame();
+            GameManager.Instance.FinishMatch(false);
         }
     }
 }

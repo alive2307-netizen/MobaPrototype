@@ -1,0 +1,312 @@
+diff --git a/Assets/BaseHealing.cs b/Assets/BaseHealing.cs
+index f4a7802..cc4eb4e 100644
+--- a/Assets/BaseHealing.cs
++++ b/Assets/BaseHealing.cs
+@@ -3,27 +3,26 @@ using UnityEngine;
+ public class BaseHealing : MonoBehaviour
+ {
+     public float healRadius = 4f;
+-    public float healAmount = 10f; // Сколько лечит в секунду
+-    public float healCooldown = 1f; // Как часто лечит
++    public float healAmount = 10f;
++    public float healCooldown = 1f;
+     private float nextHealTime = 0f;
++    private PlayerHealth playerHealth;
+ 
+-    void Update()
++    void Start()
+     {
+         GameObject player = GameObject.FindGameObjectWithTag("Player");
+-        
+-        if (player != null)
++        if (player != null) playerHealth = player.GetComponent<PlayerHealth>();
++    }
++
++    void Update()
++    {
++        if (playerHealth == null || Time.time < nextHealTime) return;
++
++        float distance = Vector3.Distance(transform.position, playerHealth.transform.position);
++        if (distance <= healRadius)
+         {
+-            float distance = Vector3.Distance(transform.position, player.transform.position);
+-            
+-            if (distance <= healRadius && Time.time >= nextHealTime)
+-            {
+-                PlayerHealth health = player.GetComponent<PlayerHealth>();
+-                if (health != null)
+-                {
+-                    health.Heal(healAmount);
+-                }
+-                nextHealTime = Time.time + healCooldown;
+-            }
++            playerHealth.Heal(healAmount);
++            nextHealTime = Time.time + healCooldown;
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Assets/BaseHealth.cs b/Assets/BaseHealth.cs
+index db79a5e..9091cb3 100644
+--- a/Assets/BaseHealth.cs
++++ b/Assets/BaseHealth.cs
+@@ -4,6 +4,9 @@ public class BaseHealth : MonoBehaviour
+ {
+     public float maxHealth = 100f;
+     private float currentHealth;
++
++    public float CurrentHealth => currentHealth;
++    public float MaxHealth => maxHealth;
+     public bool isEnemyBase = false; // Галочка, чтобы понять, чья это база
+ 
+     void Start()
+@@ -22,19 +25,28 @@ public class BaseHealth : MonoBehaviour
+         }
+     }
+ 
++    public static Transform FindPlayerBase()
++    {
++        foreach (BaseHealth b in FindObjectsByType<BaseHealth>(FindObjectsSortMode.None))
++        {
++            if (!b.isEnemyBase) return b.transform;
++        }
++        return null;
++    }
++
+     void Die()
+     {
+         // Если это база врага — мы победили
+         if (isEnemyBase)
+         {
+             Debug.Log("ПОБЕДА!");
+-            if (GameManager.Instance != null) GameManager.Instance.WinGame();
++            if (GameManager.Instance != null) GameManager.Instance.FinishMatch(true);
+         }
+         // Если это наша база — мы проиграли
+         else
+         {
+             Debug.Log("ПОРАЖЕНИЕ!");
+-            if (GameManager.Instance != null) GameManager.Instance.LoseGame();
++            if (GameManager.Instance != null) GameManager.Instance.FinishMatch(false);
+         }
+     }
+ }
+\ No newline at end of file
+diff --git a/Assets/EnemyAI.cs b/Assets/EnemyAI.cs
+index de17894..4b7c9e9 100644
+--- a/Assets/EnemyAI.cs
++++ b/Assets/EnemyAI.cs
+@@ -16,8 +16,7 @@ public class EnemyAI : MonoBehaviour
+     void Start()
+     {
+         agent = GetComponent<NavMeshAgent>();
+-        GameObject baseObj = GameObject.Find("PlayerBase");
+-        if (baseObj != null) playerBase = baseObj.transform;
++        playerBase = BaseHealth.FindPlayerBase();
+     }
+ 
+     void Update()
+diff --git a/Assets/EnemyAttack.cs b/Assets/EnemyAttack.cs
+index 78cb469..5902834 100644
+--- a/Assets/EnemyAttack.cs
++++ b/Assets/EnemyAttack.cs
+@@ -12,8 +12,7 @@ public class EnemyAttack : MonoBehaviour
+ 
+     void Start()
+     {
+-        GameObject baseObj = GameObject.Find("PlayerBase");
+-        if (baseObj != null) playerBase = baseObj.transform;
++        playerBase = BaseHealth.FindPlayerBase();
+     }
+ 
+     void Update()
+@@ -24,6 +23,7 @@ public class EnemyAttack : MonoBehaviour
+             if (p != null) playerTarget = p.transform;
+         }
+ 
++        if (GameManager.Instance != null && GameManager.Instance.IsFinished) return;
+         if (Time.time < nextAttackTime) return;
+ 
+         // 1. Приоритет — атака игрока, если он близко
+diff --git a/Assets/GameManager.cs b/Assets/GameManager.cs
+index a7e379a..1e80c0a 100644
+--- a/Assets/GameManager.cs
++++ b/Assets/GameManager.cs
+@@ -5,29 +5,29 @@ public class GameManager : MonoBehaviour
+ {
+     public static GameManager Instance;
+ 
+-    public GameObject winPanel;   
+-    public GameObject losePanel;  
++    public GameObject winPanel;
++    public GameObject losePanel;
++
++    public bool IsFinished { get; private set; }
+ 
+     void Awake()
+     {
+         Instance = this;
+     }
+ 
+-    public void WinGame()
++    public void FinishMatch(bool playerWon)
+     {
+-        if (winPanel != null) winPanel.SetActive(true);
+-        Time.timeScale = 0f; 
+-    }
++        if (IsFinished) return;
++        IsFinished = true;
+ 
+-    public void LoseGame()
+-    {
+-        if (losePanel != null) losePanel.SetActive(true);
++        GameObject panel = playerWon ? winPanel : losePanel;
++        if (panel != null) panel.SetActive(true);
+         Time.timeScale = 0f;
+     }
+ 
+     public void RestartGame()
+     {
+-        Time.timeScale = 1f; 
++        Time.timeScale = 1f;
+         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Assets/PeasantAI.cs b/Assets/PeasantAI.cs
+index c50fd51..f4af1f1 100644
+--- a/Assets/PeasantAI.cs
++++ b/Assets/PeasantAI.cs
+@@ -9,8 +9,7 @@ public class PeasantAI : MonoBehaviour
+     void Start()
+     {
+         agent = GetComponent<NavMeshAgent>();
+-        GameObject baseObj = GameObject.Find("PlayerBase");
+-        if (baseObj != null) playerBase = baseObj.transform;
++        playerBase = BaseHealth.FindPlayerBase();
+     }
+ 
+     void Update()
+diff --git a/Assets/PlayerHealth.cs b/Assets/PlayerHealth.cs
+index 051eb0e..b9ce4b8 100644
+--- a/Assets/PlayerHealth.cs
++++ b/Assets/PlayerHealth.cs
+@@ -5,6 +5,9 @@ public class PlayerHealth : MonoBehaviour
+     public float maxHealth = 100f;
+     private float currentHealth;
+ 
++    public float CurrentHealth => currentHealth;
++    public float MaxHealth => maxHealth;
++
+     void Start()
+     {
+         currentHealth = maxHealth;
+@@ -33,7 +36,7 @@ public class PlayerHealth : MonoBehaviour
+         // Вызываем поражение через GameManager
+         if (GameManager.Instance != null)
+         {
+-            GameManager.Instance.LoseGame();
++            GameManager.Instance.FinishMatch(false);
+         }
+     }
+ }
+\ No newline at end of file
+diff --git a/Assets/PlayerMovement.cs b/Assets/PlayerMovement.cs
+index 230d207..fc5efbe 100644
+--- a/Assets/PlayerMovement.cs
++++ b/Assets/PlayerMovement.cs
+@@ -6,10 +6,9 @@ public class PlayerMovement : MonoBehaviour
+ {
+     private NavMeshAgent agent;
+     private Camera mainCamera;
+-    
++
+     [Header("Keyboard Movement")]
+     public float wasdSpeed = 5f;
+-    private bool useKeyboard = false;
+ 
+     void Start()
+     {
+@@ -20,21 +19,17 @@ public class PlayerMovement : MonoBehaviour
+     void Update()
+     {
+         if (Mouse.current == null || Keyboard.current == null) return;
++        if (GameManager.Instance != null && GameManager.Instance.IsFinished) return;
+ 
+-        // 1. ВВОД С МЫШИ (Клик)
+         if (Mouse.current.leftButton.wasPressedThisFrame)
+         {
+             Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+             if (Physics.Raycast(ray, out RaycastHit hit))
+             {
+-                // Включаем навигацию, если она была отключена для WASD
+-                agent.enabled = true; 
+-                useKeyboard = false;
+                 agent.SetDestination(hit.point);
+             }
+         }
+ 
+-        // 2. ВВОД С КЛАВИАТУРЫ (WASD)
+         float x = 0f;
+         float z = 0f;
+ 
+@@ -45,24 +40,11 @@ public class PlayerMovement : MonoBehaviour
+ 
+         Vector3 inputDir = new Vector3(x, 0, z).normalized;
+ 
+-        // Если нажаты клавиши WASD
+         if (inputDir.magnitude > 0.1f)
+         {
+-            if (!useKeyboard)
+-            {
+-                useKeyboard = true;
+-                agent.enabled = false; // Отключаем NavMeshAgent, чтобы он не мешал
+-            }
+-
+-            // Двигаем и поворачиваем персонажа
+-            transform.Translate(inputDir * wasdSpeed * Time.deltaTime, Space.World);
++            agent.ResetPath();
++            agent.Move(inputDir * wasdSpeed * Time.deltaTime);
+             transform.forward = Vector3.Slerp(transform.forward, inputDir, Time.deltaTime * 10f);
+         }
+-        // Если клавиши отпущены и мы двигались на WASD
+-        else if (useKeyboard)
+-        {
+-            useKeyboard = false;
+-            agent.enabled = true; // Включаем навигацию обратно
+-        }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/Assets/PlayerShoot.cs b/Assets/PlayerShoot.cs
+index 686347d..7e53f2a 100644
+--- a/Assets/PlayerShoot.cs
++++ b/Assets/PlayerShoot.cs
+@@ -20,6 +20,7 @@ public class PlayerShoot : MonoBehaviour
+     void Update()
+     {
+         if (Mouse.current == null) return;
++        if (GameManager.Instance != null && GameManager.Instance.IsFinished) return;
+ 
+         // Проверяем, не закончился ли штраф
+         if (isPenalized && Time.time >= penaltyEndTime)
+diff --git a/Assets/ProjectileDamage.cs b/Assets/ProjectileDamage.cs
+index a4c19ac..91ccba9 100644
+--- a/Assets/ProjectileDamage.cs
++++ b/Assets/ProjectileDamage.cs
+@@ -14,10 +14,9 @@ public class ProjectileDamage : MonoBehaviour
+             Destroy(gameObject);
+         }
+         // 2. Попали в базу врага
+-        else if (collision.gameObject.name == "EnemyBase")
++        else if (collision.gameObject.TryGetComponent(out BaseHealth baseHealth) && baseHealth.isEnemyBase)
+         {
+-            BaseHealth baseHealth = collision.gameObject.GetComponent<BaseHealth>();
+-            if (baseHealth != null) baseHealth.TakeDamage(damage);
++            baseHealth.TakeDamage(damage);
+             Destroy(gameObject);
+         }
+         // 3. Попали в СВОЕГО крестьянина (Штраф)

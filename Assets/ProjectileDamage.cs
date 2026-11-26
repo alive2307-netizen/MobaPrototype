@@ -14,10 +14,9 @@ public class ProjectileDamage : MonoBehaviour
             Destroy(gameObject);
         }
         // 2. Попали в базу врага
-        else if (collision.gameObject.name == "EnemyBase")
+        else if (collision.gameObject.TryGetComponent(out BaseHealth baseHealth) && baseHealth.isEnemyBase)
         {
-            BaseHealth baseHealth = collision.gameObject.GetComponent<BaseHealth>();
-            if (baseHealth != null) baseHealth.TakeDamage(damage);
+            baseHealth.TakeDamage(damage);
             Destroy(gameObject);
         }
         // 3. Попали в СВОЕГО крестьянина (Штраф)

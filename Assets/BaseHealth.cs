@@ -4,6 +4,9 @@ public class BaseHealth : MonoBehaviour
 {
     public float maxHealth = 100f;
     private float currentHealth;
+
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => maxHealth;
     public bool isEnemyBase = false; // Галочка, чтобы понять, чья это база
 
     void Start()
@@ -22,19 +25,28 @@ public class BaseHealth : MonoBehaviour
         }
     }
 
+    public static Transform FindPlayerBase()
+    {
+        foreach (BaseHealth b in FindObjectsByType<BaseHealth>(FindObjectsSortMode.None))
+        {
+            if (!b.isEnemyBase) return b.transform;
+        }
+        return null;
+    }
+
     void Die()
     {
         // Если это база врага — мы победили
         if (isEnemyBase)
         {
             Debug.Log("ПОБЕДА!");
-            if (GameManager.Instance != null) GameManager.Instance.WinGame();
+            if (GameManager.Instance != null) GameManager.Instance.FinishMatch(true);
         }
         // Если это наша база — мы проиграли
         else
         {
             Debug.Log("ПОРАЖЕНИЕ!");
-            if (GameManager.Instance != null) GameManager.Instance.LoseGame();
+            if (GameManager.Instance != null) GameManager.Instance.FinishMatch(false);
         }
     }
 }

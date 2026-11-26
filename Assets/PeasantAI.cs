@@ -9,8 +9,7 @@ public class PeasantAI : MonoBehaviour
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        GameObject baseObj = GameObject.Find("PlayerBase");
-        if (baseObj != null) playerBase = baseObj.transform;
+        playerBase = BaseHealth.FindPlayerBase();
     }
 
     void Update()
